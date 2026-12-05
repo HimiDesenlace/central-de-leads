@@ -1,0 +1,14 @@
+# Blueprint do Render (render.com): New + > Blueprint > escolha este repositório.
+# Plano gratuito: sem disco persistente, então o SQLite fica em /tmp e a API
+# recria os leads FICTÍCIOS de demonstração a cada reinício. É uma demo, não produção.
+services:
+  - type: web
+    name: central-de-leads
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_PATH
+        value: /tmp/central-de-leads.db
