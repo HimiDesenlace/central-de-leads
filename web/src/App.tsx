@@ -5,6 +5,19 @@ import { StatsCards } from "./components/StatsCards.tsx";
 import { StatusTabs } from "./components/StatusTabs.tsx";
 import { LeadTable } from "./components/LeadTable.tsx";
 import { LeadForm } from "./components/LeadForm.tsx";
+import { AppBar } from "./ui/AppBar.tsx";
+import { ShortcutsDialog } from "./ui/ShortcutsDialog.tsx";
+import { useToast } from "./ui/toast.tsx";
+import { useShortcuts } from "./ui/useShortcuts.ts";
+import { useTheme } from "./ui/useTheme.ts";
+
+const STATUS_TEXT: Record<LeadStatus, string> = {
+  novo: "novo",
+  em_contato: "em contato",
+  reuniao_agendada: "reunião agendada",
+  no_show: "no-show",
+  perdido: "perdido",
+};
 
 type Editing = { mode: "create" } | { mode: "edit"; lead: Lead } | null;
 
@@ -17,6 +30,16 @@ export function App() {
   const [editing, setEditing] = useState<Editing>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const { theme, toggle: toggleTheme } = useTheme();
+  const [help, setHelp] = useState(false);
+  const notify = useToast();
+  const shortcuts = [
+    { key: "n", label: "Novo lead", run: () => setEditing({ mode: "create" }) },
+    { key: "/", label: "Buscar leads", run: () => document.querySelector<HTMLInputElement>(".search")?.focus() },
+    { key: "t", label: "Alternar tema claro / escuro", run: toggleTheme },
+    { key: "?", label: "Abrir esta ajuda", run: () => setHelp(true) },
+  ];
+  useShortcuts(editing ? [] : shortcuts);
 
   const refresh = useCallback(async () => {
     try {
@@ -43,6 +66,7 @@ export function App() {
   async function handleSave(input: LeadInput) {
     if (editing?.mode === "edit") await api.updateLead(editing.lead.id, input);
     else await api.createLead(input);
+    notify(editing?.mode === "edit" ? `${input.name} atualizado.` : `${input.name} entrou no pipeline.`);
     setEditing(null);
     await refresh();
   }
@@ -50,34 +74,37 @@ export function App() {
   async function handleDelete(lead: Lead) {
     if (!confirm(`Excluir o lead "${lead.name}"?`)) return;
     await api.deleteLead(lead.id);
+    notify(`${lead.name} excluído.`, "info");
     setEditing(null);
     await refresh();
   }
 
   async function handleQuickStatus(lead: Lead, next: LeadStatus) {
-    await api.updateLead(lead.id, { status: next });
+    try {
+      await api.updateLead(lead.id, { status: next });
+      notify(`${lead.name}: ${STATUS_TEXT[next]}.`);
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Não consegui mudar o status.", "erro");
+    }
     await refresh();
   }
 
   return (
     <div className="layout">
-      <header className="topbar">
-        <div className="brand">
-          <span className="brand-mark" aria-hidden>L</span>
-          <div>
-            <h1>Central de Leads</h1>
-            <p>Pipeline e follow-ups do dia de um SDR</p>
-          </div>
-        </div>
-        <button className="btn btn-primary" onClick={() => setEditing({ mode: "create" })}>
+      <AppBar name="Central de Leads" mark="CL" theme={theme} onTheme={toggleTheme} onHelp={() => setHelp(true)}>
+        <button className="btn btn-primary" onClick={() => setEditing({ mode: "create" })} title="Novo lead (N)">
           + Novo lead
         </button>
-      </header>
+      </AppBar>
 
-      <main className="content">
+      <main className="content" id="conteudo" tabIndex={-1}>
+        <div className="intro">
+          <h1>Pipeline e follow-ups do dia</h1>
+          <p>Leads fictícios de exemplo, gravados num SQLite local pela API Node.</p>
+        </div>
         <StatsCards stats={stats} activeDue={due} onSelectDue={setDue} />
 
-        <section className="panel">
+        <section className="panel" aria-live="polite">
           <div className="toolbar">
             <StatusTabs stats={stats} value={status} onChange={setStatus} />
             <input
@@ -97,9 +124,16 @@ export function App() {
             </div>
           )}
 
-          {error && <div className="alert">{error}</div>}
+          {error && (
+            <div className="alert" role="alert">
+              {error}. A API está rodando? (<code>npm run dev</code>)
+              <button className="link" onClick={() => void refresh()}>tentar de novo</button>
+            </div>
+          )}
           {loading ? (
-            <p className="empty">Carregando…</p>
+            <div className="loading-rows" aria-busy="true" aria-label="Carregando leads">
+              {[0, 1, 2, 3].map((i) => <span key={i} className="ui-skeleton" />)}
+            </div>
           ) : (
             <LeadTable
               leads={leads}
@@ -118,6 +152,7 @@ export function App() {
           onDelete={editing.mode === "edit" ? () => handleDelete(editing.lead) : undefined}
         />
       )}
+      <ShortcutsDialog open={help} onClose={() => setHelp(false)} items={shortcuts} />
     </div>
   );
 }

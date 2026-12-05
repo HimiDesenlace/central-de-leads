@@ -4,7 +4,7 @@ Quadro de leads e follow-ups para a rotina de um SDR (pré-vendas): cadastre lea
 
 ![Tela principal da Central de Leads com contagens, filtros por status e lista de leads](docs/screenshot.png)
 
-> Todos os dados da demonstração são **fictícios** (nomes inventados, domínios `.example`, telefones zerados).
+> Todos os dados da demonstração são **fictícios** (nomes inventados e e-mails em domínios `.example`; nenhum telefone).
 
 ## O problema
 
@@ -19,8 +19,13 @@ Trabalho como SDR e sei que o que mais derruba uma cadência é o follow-up esqu
 - Filtro por status (com contagem em cada aba), busca por texto e atalhos "hoje" / "atrasados" nos cards
 - Lista ordenada pelo próximo follow-up (leads sem data vão para o fim)
 - Validação no backend com mensagens de erro exibidas no formulário
+- Tema claro/escuro (salvo no navegador, respeita o tema do sistema), mesma barra e identidade visual dos outros apps do portfólio
+- Atalhos de teclado: **N** novo lead, **/** buscar, **T** tema, **?** ajuda
+- Avisos (toasts) ao salvar, excluir e trocar status; esqueleto de carregamento e mensagem de erro com "tentar de novo" quando a API não responde
 
 ![Formulário lateral para criar um lead](docs/screenshot-form.png)
+
+![Central de Leads no tema escuro](docs/screenshot-escuro.png)
 
 ## Stack
 
@@ -108,7 +113,7 @@ Erros de validação voltam como `400` com `{ error, details: [{ field, message 
 
 ## English summary
 
-**Central de Leads** is a small full-stack lead and follow-up board for SDRs (sales development reps). It supports CRUD for leads, a status pipeline (new → contacted → meeting booked → no-show → lost), next follow-up dates with "due today" / "overdue" highlighting, status filters with counts, and text search. Built with React + TypeScript (Vite), a Node.js + TypeScript API (Express 5, Zod) and SQLite via `node:sqlite`, with API integration tests (Vitest + Supertest) and GitHub Actions CI. Run with `npm install && npm run dev` (Node 22.13+). All seed data is fictional.
+**Central de Leads** is a small full-stack lead and follow-up board for SDRs (sales development reps). It supports CRUD for leads, a status pipeline (new → contacted → meeting booked → no-show → lost), next follow-up dates with "due today" / "overdue" highlighting, status filters with counts, and text search, plus a light/dark theme, keyboard shortcuts and toasts shared with the rest of the portfolio. Built with React + TypeScript (Vite), a Node.js + TypeScript API (Express 5, Zod) and SQLite via `node:sqlite`, with API integration tests (Vitest + Supertest) and GitHub Actions CI. Run with `npm install && npm run dev` (Node 22.13+). All seed data is fictional.
 
 ## Licença
 

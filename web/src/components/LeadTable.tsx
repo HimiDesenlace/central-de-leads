@@ -17,7 +17,7 @@ const DUE_LABEL = { overdue: "Atrasado", today: "Hoje", upcoming: "", none: "" }
 
 export function LeadTable({ leads, onEdit, onQuickStatus }: Props) {
   if (leads.length === 0) {
-    return <p className="empty">Nenhum lead encontrado com esses filtros.</p>;
+    return <div className="ui-empty"><b>Nenhum lead encontrado com esses filtros.</b><span>Troque a aba de status, limpe a busca ou cadastre um lead novo (N).</span></div>;
   }
   return (
     <div className="table-wrap">
