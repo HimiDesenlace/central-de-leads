@@ -1,19 +1,14 @@
-import type { Lead, LeadInput, LeadStats, LeadStatus } from "../../shared/lead.ts";
+import type { Lead, LeadInput, LeadStats } from "../../shared/lead.ts";
+import { ApiError, type LeadApi, type LeadFilters } from "./apiTypes.ts";
+import { createLocalApi } from "./localApi.ts";
 
-export interface LeadFilters {
-  status?: LeadStatus;
-  q?: string;
-  due?: "today" | "overdue";
-}
+export { ApiError, type LeadApi, type LeadFilters };
 
-export class ApiError extends Error {
-  constructor(
-    message: string,
-    public readonly details: { field: string; message: string }[] = [],
-  ) {
-    super(message);
-  }
-}
+/**
+ * Modo demonstração: ligado no build do GitHub Pages (VITE_DEMO_MODE=true, ver .env.pages),
+ * onde não existe API. Os dados ficam só neste navegador.
+ */
+export const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === "true";
 
 async function http<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(path, {
@@ -26,7 +21,7 @@ async function http<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
-export const api = {
+export const httpApi: LeadApi = {
   listLeads(filters: LeadFilters): Promise<Lead[]> {
     const params = new URLSearchParams();
     for (const [key, value] of Object.entries(filters)) if (value) params.set(key, value);
@@ -40,3 +35,6 @@ export const api = {
     http(`/api/leads/${id}`, { method: "PATCH", body: JSON.stringify(input) }),
   deleteLead: (id: number): Promise<void> => http(`/api/leads/${id}`, { method: "DELETE" }),
 };
+
+export const localApi = DEMO_MODE ? createLocalApi(localStorage) : null;
+export const api: LeadApi = localApi ?? httpApi;

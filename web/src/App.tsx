@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Lead, LeadInput, LeadStats, LeadStatus } from "../../shared/lead.ts";
-import { api, type LeadFilters } from "./api.ts";
+import { DEMO_MODE, api, localApi, type LeadFilters } from "./api.ts";
 import { StatsCards } from "./components/StatsCards.tsx";
 import { StatusTabs } from "./components/StatusTabs.tsx";
 import { LeadTable } from "./components/LeadTable.tsx";
@@ -96,8 +96,28 @@ export function App() {
       <main className="content" id="conteudo" tabIndex={-1}>
         <div className="intro">
           <h1>Pipeline e follow-ups do dia</h1>
-          <p>Leads fictícios de exemplo, gravados num SQLite local pela API Node.</p>
+          <p>
+            {DEMO_MODE
+              ? "Leads fictícios de exemplo, guardados só neste navegador."
+              : "Leads fictícios de exemplo, gravados num SQLite local pela API Node."}
+          </p>
         </div>
+        {DEMO_MODE && localApi && (
+          <div className="demo-banner" role="note">
+            <strong>Modo demonstração.</strong> Esta versão online não tem servidor: os leads ficam no
+            localStorage do seu navegador e somem se você limpar os dados do site. A versão completa
+            (API Node + SQLite) roda com <code>npm run dev</code> ou no Render.
+            <button
+              className="btn btn-ghost"
+              onClick={async () => {
+                localApi?.reset();
+                await refresh();
+              }}
+            >
+              Restaurar dados de exemplo
+            </button>
+          </div>
+        )}
         <StatsCards stats={stats} activeDue={due} onSelectDue={setDue} />
 
         <section className="panel" aria-live="polite">

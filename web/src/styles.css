@@ -150,3 +150,7 @@ button.stat:hover { border-color: var(--primary); }
 .loading-rows { display: grid; gap: 10px; padding: 12px 0; }
 .loading-rows .ui-skeleton { height: 38px; border-radius: 8px; }
 .ui-appbar .btn-primary { white-space: nowrap; }
+
+/* Modo demonstração (GitHub Pages, sem API) */
+.demo-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 16px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); border-left: 4px solid #d97706; background: var(--surface, transparent); font-size: 14px; line-height: 1.5; }
+.demo-banner .btn { margin-left: auto; }
