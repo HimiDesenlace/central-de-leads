@@ -1,0 +1,66 @@
+name: Publicar no GitHub Pages
+
+# Settings → Pages → Source: GitHub Actions. Endereço: https://himidesenlace.github.io/central-de-leads/
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - name: Código do app
+        uses: actions/checkout@v7
+        with:
+          path: app
+      # O kit de interface é um pacote à parte (file:../kit-ui-portfolio). Ver docs/adr/0001.
+      - name: Kit de interface (tag v1.0.0)
+        uses: actions/checkout@v7
+        with:
+          repository: HimiDesenlace/kit-ui-portfolio
+          ref: v1.0.0
+          path: kit-ui-portfolio
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            app/package-lock.json
+            kit-ui-portfolio/package-lock.json
+      - name: Instalar e compilar o kit
+        working-directory: kit-ui-portfolio
+        run: npm ci && npm run build
+      - name: Instalar dependências do app
+        run: npm ci
+      - name: Testes antes de publicar
+        run: npm test
+      - name: Build para /central-de-leads/
+        run: npm run build:pages
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: app/dist/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -4,23 +4,80 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  test:
+  qualidade:
+    name: Tipos, testes, build, E2E e Lighthouse
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node-version: [22, 24]
+    defaults:
+      run:
+        working-directory: app
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Código do app
+        uses: actions/checkout@v7
         with:
-          node-version: ${{ matrix.node-version }}
+          path: app
+      # O kit de interface é um pacote à parte (file:../kit-ui-portfolio). Ver docs/adr/0001.
+      - name: Kit de interface (tag v1.0.0)
+        uses: actions/checkout@v7
+        with:
+          repository: HimiDesenlace/kit-ui-portfolio
+          ref: v1.0.0
+          path: kit-ui-portfolio
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
           cache: npm
-      - run: npm ci
+          cache-dependency-path: |
+            app/package-lock.json
+            kit-ui-portfolio/package-lock.json
+      - name: Instalar e compilar o kit
+        working-directory: kit-ui-portfolio
+        run: npm ci && npm run build
+      - name: Instalar dependências do app
+        run: npm ci
       - name: Checagem de tipos
         run: npm run typecheck
-      - name: Testes da API
-        run: npm test
-      - name: Build do frontend
-        run: npm run build
+      - name: Testes de unidade com cobertura
+        run: npm run coverage
+      - name: Build
+        run: npm run build && npm run build:pages
+      - name: Navegador do Playwright
+        run: npx playwright install --with-deps chromium
+      # A prévia (vite preview) serve o build no mesmo caminho do GitHub Pages: /central-de-leads/
+      - name: Testes E2E (desktop e celular)
+        run: npm run e2e
+      - name: Lighthouse CI (performance >= 90, acessibilidade >= 95)
+        run: npx --yes @lhci/cli@0.16.1 autorun
+      - name: Relatórios (cobertura, Playwright, Lighthouse)
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: relatorios
+          path: |
+            app/coverage/
+            app/playwright-report/
+            app/.lighthouseci/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  docker:
+    name: Imagem Docker (API + frontend)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build da imagem
+        run: docker build -t central-de-leads:ci .
+      - name: Sobe o container e testa o /api/health
+        run: |
+          docker run -d --name central -p 3333:3333 central-de-leads:ci
+          for i in $(seq 1 30); do curl -fsS http://localhost:3333/api/health && exit 0; sleep 1; done
+          docker logs central; exit 1
