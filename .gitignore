@@ -4,3 +4,7 @@ data/*.db
 data/*.db-*
 .env
 *.log
+test-results/
+playwright-report/
+coverage/
+.lighthouseci/
