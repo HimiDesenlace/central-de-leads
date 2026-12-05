@@ -1,13 +1,13 @@
 :root {
   --primary: #2f5bea;
   --primary-soft: color-mix(in srgb, var(--primary) 13%, var(--surface));
-  --danger: #d64545;
+  --danger: #c02a2a;
   --radius: 12px;
   --novo: #2f5bea;
-  --em_contato: #0e9f8e;
-  --reuniao_agendada: #7c4ddb;
+  --em_contato: #0a7266;
+  --reuniao_agendada: #7747da;
   --no_show: #e08a1e;
-  --perdido: #8a93a6;
+  --perdido: #5e677b;
 }
 
 * { box-sizing: border-box; }
