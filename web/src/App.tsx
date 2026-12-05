@@ -5,11 +5,7 @@ import { StatsCards } from "./components/StatsCards.tsx";
 import { StatusTabs } from "./components/StatusTabs.tsx";
 import { LeadTable } from "./components/LeadTable.tsx";
 import { LeadForm } from "./components/LeadForm.tsx";
-import { AppBar } from "./ui/AppBar.tsx";
-import { ShortcutsDialog } from "./ui/ShortcutsDialog.tsx";
-import { useToast } from "./ui/toast.tsx";
-import { useShortcuts } from "./ui/useShortcuts.ts";
-import { useTheme } from "./ui/useTheme.ts";
+import { AppBar, ShortcutsDialog, useToast, useShortcuts, useTheme } from "kit-ui-portfolio";
 
 const STATUS_TEXT: Record<LeadStatus, string> = {
   novo: "novo",

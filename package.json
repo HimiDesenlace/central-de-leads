@@ -16,27 +16,35 @@
     "seed": "tsx server/src/seed-cli.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
-    "check": "npm run typecheck && npm test && npm run build"
+    "check": "npm run typecheck && npm test && npm run build",
+    "build:pages": "vite build --mode pages",
+    "preview": "vite preview --port 4107 --strictPort --mode pages",
+    "coverage": "vitest run --coverage",
+    "e2e": "playwright test"
   },
   "license": "MIT",
   "dependencies": {
     "express": "^5.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "tsx": "^4.23.15",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@types/supertest": "^7.2.1",
     "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "concurrently": "^10.1.0",
+    "kit-ui-portfolio": "file:../kit-ui-portfolio",
     "supertest": "^7.3.2",
-    "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",
+    "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2"
   },
   "allowScripts": {
