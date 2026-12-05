@@ -1,5 +1,12 @@
 # Central de Leads
 
+<!-- badges:inicio -->
+[![CI](https://github.com/HimiDesenlace/central-de-leads/actions/workflows/ci.yml/badge.svg)](https://github.com/HimiDesenlace/central-de-leads/actions/workflows/ci.yml)
+![Cobertura de linhas da lógica: 96%](https://img.shields.io/badge/cobertura-96%25-brightgreen)
+[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)](LICENSE)
+[![Testar online](https://img.shields.io/badge/testar-online-2f5bea)](https://himidesenlace.github.io/central-de-leads/)
+<!-- badges:fim -->
+
 Quadro de leads e follow-ups para a rotina de um SDR (pré-vendas): cadastre leads, mova cada um pelo pipeline e veja na hora quem precisa de contato **hoje** e quem está **atrasado**.
 
 ![Tela principal da Central de Leads com contagens, filtros por status e lista de leads](docs/screenshot.png)
@@ -27,6 +34,34 @@ Trabalho como SDR e sei que o que mais derruba uma cadência é o follow-up esqu
 
 ![Central de Leads no tema escuro](docs/screenshot-escuro.png)
 
+
+<!-- qualidade:inicio -->
+## Demonstração
+
+**[▶ Testar online](https://himidesenlace.github.io/central-de-leads/)** · funciona no celular e pode ser instalado como app.
+
+![Criando um lead, filtrando por status e buscando no modo demonstração](docs/demo.gif)
+
+## Integração com os outros apps
+
+A versão online roda em **modo demonstração**: o GitHub Pages só serve arquivos estáticos, então os leads ficam no `localStorage` do seu navegador (um banner avisa e oferece "Restaurar dados de exemplo"). A versão completa, com API Node + SQLite, roda com `npm run dev`, com Docker ou no Render (`render.yaml`, plano gratuito com banco efêmero em `/tmp`).
+
+## Novidades técnicas
+
+- **Instalável (PWA)**: no celular ou no Chrome, "Instalar app"/"Adicionar à tela inicial". Depois da primeira visita funciona offline (service worker gerado pelo `vite-plugin-pwa`).
+
+## Qualidade
+
+| Verificação | Resultado |
+| --- | --- |
+| Testes de unidade (Vitest) | 27 passando · cobertura de linhas da lógica: 96% (mínimo exigido no CI: 85%) |
+| Testes E2E (Playwright, build de produção) | 3 no desktop + 1 no celular (Pixel 7): banner do modo demonstração, criação com validação, filtro por status, busca, persistência após recarregar, mudança de status na tabela e restauração da demo |
+| Lighthouse (desktop, exigido no CI) | Performance 100 · Acessibilidade 100 · Boas práticas 100 · SEO 100 |
+| Lighthouse (celular, medido localmente) | Performance 100 · Acessibilidade 100 · Boas práticas 100 · SEO 100 |
+
+Pontuações medidas em 05/12/2026 no build de produção. O workflow de CI roda checagem de tipos, testes com cobertura, build, E2E e o Lighthouse CI (falha se performance < 90 ou acessibilidade < 95) e guarda os relatórios como artefato. O deploy no GitHub Pages é feito pelo GitHub Actions. As decisões de arquitetura estão em [docs/adr](docs/adr/README.md).
+<!-- qualidade:fim -->
+
 ## Stack
 
 | Camada | Tecnologia |
@@ -38,6 +73,16 @@ Trabalho como SDR e sei que o que mais derruba uma cadência é o follow-up esqu
 | CI | GitHub Actions (tipos, testes e build em Node 22 e 24) |
 
 ## Como rodar localmente
+
+> **Kit de interface:** este app usa o pacote [`kit-ui-portfolio`](https://github.com/HimiDesenlace/kit-ui-portfolio) por `file:../kit-ui-portfolio`. Clone os dois lado a lado antes do `npm install`:
+>
+> ```bash
+> git clone https://github.com/HimiDesenlace/kit-ui-portfolio.git
+> git clone https://github.com/HimiDesenlace/central-de-leads.git
+> cd kit-ui-portfolio && npm install && cd ../central-de-leads && npm install
+> ```
+>
+> Alternativa sem clonar o kit: `"kit-ui-portfolio": "github:HimiDesenlace/kit-ui-portfolio#v1.0.0"` no `package.json` (o kit tem um script que faz a troca). A escolha está em [docs/adr](docs/adr).
 
 Requisito: **Node.js 22.13 ou superior** (por causa do `node:sqlite`).
 
@@ -52,6 +97,7 @@ Outros comandos:
 
 ```bash
 npm test           # testes da API
+npm run build:pages && npm run e2e   # testes E2E (Playwright) no build do modo demonstração
 npm run typecheck  # checagem de tipos (frontend + backend)
 npm run build      # build do frontend em dist/web
 npm start          # sobe a API servindo o frontend compilado em http://localhost:3333
@@ -105,9 +151,9 @@ Erros de validação voltam como `400` com `{ error, details: [{ field, message 
 
 - [ ] Histórico de interações por lead (linha do tempo de contatos)
 - [ ] Importar/exportar CSV
-- [ ] Autenticação e multiusuário
+- [ ] Autenticação e multiusuário (opção futura: Supabase, com Postgres, login e política de acesso por linha; ver ADR 0005)
 - [ ] Testes de componentes no frontend (Testing Library)
-- [ ] Deploy (ex.: Render/Railway) com banco persistente
+- [x] Deploy com Docker e blueprint do Render (`render.yaml`); falta banco persistente
 
 ---
 
